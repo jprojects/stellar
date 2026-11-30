@@ -5,6 +5,8 @@
 /** @var string $loginField username | email | both */
 /** @var bool $canReset enlace «He olvidado la contraseña» */
 /** @var bool $locked cuenta bloqueada por intentos fallidos */
+/** @var bool $afi «Entrar con AFI» configurado */
+/** @var ?string $afiLogout después de salir: enlace para salir también de AFI Login */
 ?>
 <div class="qs-login">
   <form method="post" action="<?= $this->url('login') ?>" class="qs-login-card">
@@ -29,11 +31,20 @@
       </div>
     <?php endif ?>
 
+    <?php if ($afiLogout): ?>
+      <div class="qs-flash qs-flash-info"><?= $this->e($this->t('afi.still_in')) ?>
+        <a href="<?= $this->e($afiLogout) ?>"><?= $this->e($this->t('afi.logout')) ?></a></div>
+    <?php endif ?>
+    <?php if ($afi): ?>
+      <a class="qs-btn qs-btn-primary qs-btn-block" href="<?= $this->url('afi') ?>"><?= $this->icon('key-round') ?> <?= $this->e($this->t('afi.login')) ?></a>
+      <div class="qs-login-or"><span><?= $this->e($this->t('afi.or')) ?></span></div>
+    <?php endif ?>
+
     <?= $this->csrfField() ?>
     <label class="qs-field">
       <span><?= $this->e($this->t($loginField === 'username' ? 'login.username' : 'login.' . $loginField)) ?></span>
       <input class="qs-input" type="<?= $loginField === 'email' ? 'email' : 'text' ?>" name="username" value="<?= $this->e($username) ?>"
-             autocomplete="username" required autofocus>
+             autocomplete="username" required<?= $afi ? '' : ' autofocus' ?>>
     </label>
     <label class="qs-field">
       <span><?= $this->e($this->t('login.password')) ?></span>
@@ -49,7 +60,7 @@
         </select>
       </label>
     <?php endif ?>
-    <button type="submit" class="qs-btn qs-btn-primary qs-btn-block"><?= $this->e($this->t('login.submit')) ?></button>
+    <button type="submit" class="qs-btn <?= $afi ? '' : 'qs-btn-primary ' ?>qs-btn-block"><?= $this->e($this->t('login.submit')) ?></button>
     <?php if ($canReset): ?>
       <div class="qs-verify-links">
         <a href="<?= $this->url('forgot') ?>"><?= $this->e($this->t('login.forgot')) ?></a>

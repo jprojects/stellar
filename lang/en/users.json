@@ -13,7 +13,8 @@
     "created_at": "Created",
     "two_factor": "Two-step verification",
     "groups": "Groups",
-    "invite": "Send an invitation"
+    "invite": "Send an invitation",
+    "afi_sub": "AFI Login account"
   },
   "sections": {
     "account": "Account",
@@ -24,7 +25,8 @@
     "is_admin": "Full access, including administration",
     "two_factor": "Only applies when two_factor.mode = optional in the configuration",
     "groups": "Group permissions are added to the user's own",
-    "invite": "They will get an email to choose their password (an email address is required). Untick it to set it yourself."
+    "invite": "They will get an email to choose their password (an email address is required). Untick it to set it yourself.",
+    "afi_sub": "Filled in automatically the first time they sign in with AFI (by email). Clear it to unlink."
   },
   "validation": {
     "username": "Only letters, numbers, dot and underscore"

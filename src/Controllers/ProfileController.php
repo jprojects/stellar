@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Quasar\Controllers;
 
 use Quasar\Core\ApiTokens;
+use Quasar\Core\HttpException;
 use Quasar\Core\Log;
 use Quasar\Core\Session;
 use Quasar\Fields\Field;
@@ -183,8 +184,30 @@ final class ProfileController extends Controller
         Log::info('Perfil actualizado', ['cambios' => $changed]);
         $this->app->auth->refresh();
         $this->app->lang->setLocale((string) $data['locale']);
+        $this->app->rememberLocale((string) $data['locale']);
         Session::flash('success', $this->t('profile:flash.saved'));
         $this->app->redirect($this->app->url('profile'));
+    }
+
+    /**
+     * Selector de idioma de la cabecera (POST lang, return): lo guarda en el perfil, lo recuerda en el navegador y vuelve
+     * a la página en la que estaba.
+     */
+    public function locale(): void
+    {
+        $this->requirePost();
+        $user = $this->user();
+        $lang = $_POST['lang'] ?? null;
+        if (!$this->app->isLocale($lang)) {
+            throw new HttpException(400);
+        }
+        if ($lang !== $user->locale()) {
+            $this->app->db->update('users', ['locale' => $lang], 'id', $user->id());
+            Log::info('Idioma cambiado', ['locale' => $lang]);
+            $this->app->auth->refresh();
+        }
+        $this->app->rememberLocale($lang);
+        $this->app->redirect($this->safeReturn(is_string($_POST['return'] ?? null) ? $_POST['return'] : '') ?? $this->app->url('home'));
     }
 
     /** @return array<string,Field> */

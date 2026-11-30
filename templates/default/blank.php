@@ -13,6 +13,7 @@
 <meta name="qs-i18n" content="<?= $this->json($this->dialogTexts()) ?>">
 <link rel="icon" href="<?= $this->logoUrl() ?? $this->asset('logo.svg') ?>">
 <?php if ($this->brandColor()): ?><style>:root { --primary: <?= $this->e($this->brandColor()) ?>; }</style><?php endif ?>
+<?php if ($this->brandCssUrl()): ?><link rel="stylesheet" href="<?= $this->brandCssUrl() ?>"><?php endif ?>
 <script src="<?= $this->asset('app.js') ?>" defer></script>
 </head>
 <body class="qs-blank">

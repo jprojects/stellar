@@ -76,6 +76,20 @@ return [
         'remember_days' => 30,    // "confiar en este dispositivo" (0 = desactivado)
     ],
 
+    // «Entrar con AFI»: el login único de AFI (AFI Login), además del usuario y la contraseña. Se activa en Cosmo (ficha de
+    // la instalación → AFI Login), que da issuer, client_id, client_secret y redirect_uri para config.local.php.
+    // Solo entra quien ya tiene usuario aquí: se vincula la primera vez por el email (users.afi_sub).
+    'afi_login' => [
+        'issuer' => null,          // https://login.aficat.com
+        'client_id' => null,
+        'client_secret' => null,
+        'redirect_uri' => null,    // <URL de la aplicación>/index.php?r=afi-callback (igual que la registrada en AFI Login)
+        'post_logout_uri' => null, // adónde vuelve después de «Salir también de AFI Login» (registrada allí; null = no vuelve)
+        'require_2fa' => false,    // solo si se ha entrado en AFI con verificación en dos pasos
+        'link_by_email' => true,   // la primera vez, vincular por el email; false = solo usuarios ya vinculados
+        'timeout' => 10,
+    ],
+
     // Log: storage/logs/{canal}-AAAA-MM-DD.log. En el código: Quasar\Core\Log::debug('…', [...])
     'log' => [
         'level' => null,      // debug | info | notice | warning | error | critical (null = 'debug' si debug=true, si no 'info')
@@ -157,6 +171,18 @@ return [
         'effort' => 'medium',
         'max_tokens' => 16000,        // una tabla con muchos campos y textos en tres idiomas es una respuesta larga
         'timeout' => 180,             // segundos
+    ],
+
+    // Edición en bloque (Administración → Edición en bloque, solo administradores): la IA propone qué filas de una
+    // tabla cambian y cómo, se revisa la vista previa y se confirma. Usa la clave y el límite de 'ai'. Ver README.
+    'bulk_edit' => [
+        'model' => 'claude-sonnet-5-5',
+        'effort' => 'medium',
+        'tables' => [],               // si se indica, solo estas tablas se pueden editar y leer (por defecto, todas)
+        'exclude' => [],              // tablas que no se pueden editar ni leer, además de las del sistema
+        'max_rows' => 1000,           // filas máximas de una edición
+        'timeout' => 15,              // segundos máximos de la consulta de la vista previa
+        'timeout_ai' => 120,          // segundos máximos de la respuesta de la IA
     ],
 
     // URL pública de la instalación (p. ej. 'https://gestio.cliente.com'): enlaces de los correos de avisos y

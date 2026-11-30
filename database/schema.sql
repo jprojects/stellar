@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   is_admin       TINYINT(1)   NOT NULL DEFAULT 0,
   `groups`       JSON         NULL,                -- ids de user_groups: [1, 3]
   two_factor     TINYINT(1)   NOT NULL DEFAULT 0,
+  afi_sub        VARCHAR(64)  NULL,                -- cuenta de AFI Login vinculada (sub)
   notify_email   VARCHAR(10)  NOT NULL DEFAULT 'instant',   -- avisos por correo: instant | off
   active         TINYINT(1)   NOT NULL DEFAULT 1,
   failed_logins  INT UNSIGNED NOT NULL DEFAULT 0,
@@ -18,7 +19,8 @@ CREATE TABLE IF NOT EXISTS users (
   created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME     NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_users_username (username)
+  UNIQUE KEY uq_users_username (username),
+  UNIQUE KEY uq_users_afi_sub (afi_sub)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_permissions (
@@ -226,4 +228,21 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   UNIQUE KEY uq_api_tokens_hash (token_hash),
   KEY ix_api_tokens_user (user_id),
   CONSTRAINT fk_api_tokens_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Edición en bloque (Administración → Edición en bloque): cada edición aplicada, con los valores anteriores para deshacerla
+CREATE TABLE IF NOT EXISTS bulk_edits (
+  id           INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  user_id      INT UNSIGNED  NULL,
+  table_name   VARCHAR(64)   NOT NULL,
+  prompt       VARCHAR(1000) NOT NULL,
+  explanation  TEXT          NULL,
+  statement    TEXT          NOT NULL,          -- UPDATE equivalente propuesto por la IA (informativo: nunca se ejecuta)
+  row_count    INT UNSIGNED  NOT NULL DEFAULT 0,
+  changes      LONGTEXT      NOT NULL,          -- JSON: {pk, rows: [{pk, label, old: {col: valor}, new: {col: valor}}]}
+  undone_at    DATETIME      NULL,
+  undone_by    INT UNSIGNED  NULL,
+  PRIMARY KEY (id),
+  KEY ix_bulk_edits_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

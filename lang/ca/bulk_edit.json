@@ -1,0 +1,52 @@
+{
+  "title": "Edició en bloc",
+  "description": "Canvia moltes files d'una taula alhora descrivint el canvi, amb previsualització abans de desar",
+  "intro": "Tria la taula i descriu el canvi. La IA proposa quines files canvien i com; veus cada fila amb el valor actual i el nou, i només en confirmar es desa. Cada edició queda a l'historial i es pot desfer.",
+  "ask": {
+    "table": "Taula",
+    "choose": "Tria una taula…",
+    "label": "Què vols canviar?",
+    "placeholder": "P. ex. «desactiva tots els clients sense activitat des del 2024 que no siguin VIP»",
+    "submit": "Veure la previsualització",
+    "working": "La IA està preparant la previsualització…",
+    "empty": "Escriu què vols canviar."
+  },
+  "no_table": "Tria una taula que es pugui editar.",
+  "not_understood": "La IA no ha entès el canvi per a aquesta taula. Prova de descriure'l d'una altra manera.",
+  "failed": "La IA no ha proposat un canvi que es pugui comprovar. Prova de descriure'l d'una altra manera.",
+  "too_many": "El canvi afecta més de {max} files. Acota'l més o puja el màxim (bulk_edit.max_rows).",
+  "no_draft": "No hi ha cap edició en curs.",
+  "preview": {
+    "count": "Canviaran {n} files",
+    "unchanged": "({n} més compleixen la condició però ja tenen aquest valor)",
+    "none": "No canvia cap fila: {matched} compleixen la condició i ja tenen aquests valors.",
+    "same": "sense canvis",
+    "more": "Es mostren les primeres {shown} de {n} files."
+  },
+  "sql": "Què s'ha entès (SQL)",
+  "sql_help": "És la sentència equivalent, per revisar-la: no s'executa així. En confirmar es desen, fila a fila, els valors de la previsualització, i només a les files que no hagin canviat mentrestant.",
+  "discard": "Descartar",
+  "apply": "Aplicar a {n} files",
+  "apply_working": "Desant els canvis…",
+  "confirm_apply": "Es modificaran {n} files de la taula «{table}». Ho podràs desfer des de l'historial. Vols continuar?",
+  "confirm_undo": "Es tornaran a posar els valors anteriors a les {n} files de «{table}» (les que no s'hagin tornat a canviar). Vols continuar?",
+  "history": {
+    "title": "Historial",
+    "date": "Data",
+    "user": "Usuari",
+    "table": "Taula",
+    "prompt": "Petició",
+    "rows": "Files",
+    "undo": "Desfer",
+    "undone": "Desfeta el {date} ({user})"
+  },
+  "flash": {
+    "applied": "{n} files modificades a «{table}».",
+    "skipped": "{n} files no s'han tocat perquè havien canviat des de la previsualització.",
+    "discarded": "Edició descartada.",
+    "undone": "Edició desfeta: {n} files restaurades.",
+    "undo_skipped": "{n} files no s'han restaurat perquè s'han tornat a canviar després.",
+    "not_undoable": "Aquesta edició no es pot desfer.",
+    "error": "No s'han pogut desar els canvis: {error}"
+  }
+}

@@ -13,7 +13,8 @@
     "created_at": "Creat",
     "two_factor": "Verificació en dos passos",
     "groups": "Grups",
-    "invite": "Envia una invitació"
+    "invite": "Envia una invitació",
+    "afi_sub": "Compte d'AFI Login"
   },
   "sections": {
     "account": "Compte",
@@ -24,7 +25,8 @@
     "is_admin": "Accés total, inclosa l'administració",
     "two_factor": "Només s'aplica si two_factor.mode = optional a la configuració",
     "groups": "Els permisos dels grups se sumen als de l'usuari",
-    "invite": "Li arribarà un correu per triar la seva contrasenya (cal un correu electrònic). Desmarca-ho per posar-la tu."
+    "invite": "Li arribarà un correu per triar la seva contrasenya (cal un correu electrònic). Desmarca-ho per posar-la tu.",
+    "afi_sub": "S'omple sol el primer cop que entra amb AFI (pel correu). Buida-ho per desvincular-lo."
   },
   "validation": {
     "username": "Només lletres, números, punt i guió baix"

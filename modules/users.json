@@ -13,6 +13,7 @@
     "is_admin":   { "type": "checkbox", "default": 0, "help": "help.is_admin", "width": "quarter", "colors": { "1": "purple" } },
     "active":     { "type": "checkbox", "default": 1, "width": "quarter", "colors": { "1": "green", "0": "red" } },
     "two_factor": { "type": "checkbox", "default": 0, "help": "help.two_factor", "width": "half" },
+    "afi_sub":    { "type": "text", "maxlength": 64, "unique": true, "autocomplete": "off", "help": "help.afi_sub", "width": "half" },
     "groups":     { "type": "select", "multiple": true, "help": "help.groups", "placeholder": "placeholders.groups",
                     "source": { "table": "user_groups", "value": "id", "label": "name" } },
     "name":       { "type": "text", "required": true, "maxlength": 100, "width": "half" },
@@ -52,7 +53,7 @@
       { "label": "actions.send_link", "icon": "mail", "action": "sendLink", "confirm": "confirm.send_link", "showon": "email!:" }
     ],
     "sections": [
-      { "title": "sections.account", "fields": ["username", "invite", "password", "is_admin", "active", "two_factor", "groups"] },
+      { "title": "sections.account", "fields": ["username", "invite", "password", "is_admin", "active", "two_factor", "afi_sub", "groups"] },
       { "title": "sections.profile", "fields": ["name", "email", "locale"] },
       { "title": "sections.info", "fields": ["last_login", "created_at"] }
     ]

@@ -21,6 +21,10 @@ final class UsersHooks extends ModuleHooks
 
     public function beforeSave(array &$data, ?string $id, ?array $existing, User $user): ?string
     {
+        // Sin cuenta de AFI Login: NULL (con '' chocarían en el índice único los usuarios sin vincular)
+        if (array_key_exists('afi_sub', $data)) {
+            $data['afi_sub'] = trim((string) $data['afi_sub']) !== '' ? trim((string) $data['afi_sub']) : null;
+        }
         if ($id !== null && (int) $id === $user->id()) {
             if (array_key_exists('is_admin', $data) && !(int) $data['is_admin']) {
                 return 'errors.self_admin';

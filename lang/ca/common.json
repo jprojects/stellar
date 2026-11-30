@@ -63,7 +63,8 @@
     "collapse": "Plega",
     "expand_all": "Desplega-ho tot",
     "collapse_all": "Plega-ho tot",
-    "total": "Total"
+    "total": "Total",
+    "toggle_error": "No s'ha pogut desar el canvi"
   },
   "filter": {
     "all": "— Tots —",
@@ -465,5 +466,17 @@
       "Dissabte",
       "Diumenge"
     ]
+  },
+  "afi": {
+    "login": "Entra amb AFI",
+    "or": "o amb el teu usuari",
+    "still_in": "Encara tens la sessió d'AFI Login oberta en aquest navegador.",
+    "logout": "Surt també d'AFI Login",
+    "access_denied": "El teu compte d'AFI no té accés a aquesta aplicació.",
+    "state": "L'accés ha caducat o ve d'una altra pestanya. Torna-ho a provar.",
+    "unreachable": "AFI Login no respon. Entra amb el teu usuari.",
+    "failed": "No s'ha pogut entrar amb AFI. Torna-ho a provar o entra amb el teu usuari.",
+    "two_factor": "Per entrar amb AFI cal la verificació en dos passos: activa-la al teu compte d'AFI Login.",
+    "not_linked": "El teu compte d'AFI ({email}) no està vinculat a cap usuari d'aquí. Demana a un administrador que posi aquest correu al teu usuari."
   }
 }

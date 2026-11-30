@@ -12,11 +12,11 @@ final class AuthController extends Controller
 {
     public function login(): void
     {
-        $locales = (array) ($this->app->config['locales'] ?? []);
         $lang = $_GET['lang'] ?? $_POST['lang'] ?? null;
-        if (is_string($lang) && isset($locales[$lang])) {
+        if ($this->app->isLocale($lang)) {
             Session::set('locale', $lang);
             $this->app->lang->setLocale($lang);
+            $this->app->rememberLocale($lang);
         }
 
         if ($this->app->auth->user() !== null) {
@@ -64,7 +64,7 @@ final class AuthController extends Controller
             'username' => $username,
             'loginField' => $loginField,
             'canReset' => $this->app->passwordReset()->enabled(),
-        ], 'blank', $error ? 401 : 200);
+        ] + $this->afiView(), 'blank', $error ? 401 : 200);
     }
 
     /** Segundo paso: código recibido por email. */
@@ -208,9 +208,83 @@ final class AuthController extends Controller
     {
         $this->requirePost();
         Log::info('Logout');
+        // Entró con AFI Login: se ofrece salir también de allí con un enlace en el login (no una redirección: la CSP
+        // (form-action 'self') no deja que el envío de un formulario acabe en otro dominio)
+        $afiLogout = null;
+        if (Session::get('auth_method') === 'afi' && ($afi = $this->app->afiLogin()->client()) !== null) {
+            $idToken = Session::get('afi_id_token');
+            $afiLogout = $afi->logoutUrl($this->app->afiLogin()->postLogoutUri(), is_string($idToken) ? $idToken : null);
+        }
         $this->app->auth->logout();
+        if ($afiLogout !== null) {
+            Session::set('afi_logout_url', $afiLogout);
+        }
         Session::flash('info', $this->t('login.logged_out'));
         $this->app->redirect($this->app->url('login'));
+    }
+
+    /** «Entrar con AFI»: al login único de AFI, que vuelve a afi-callback. */
+    public function afiStart(): void
+    {
+        $afi = $this->app->afiLogin()->client() ?? throw new HttpException(404);
+        if ($this->app->auth->user() !== null) {
+            $this->app->redirect($this->app->url('home'));
+        }
+        $this->app->redirect($afi->loginUrl((string) Session::get('intended', '')));
+    }
+
+    /** Vuelta de AFI Login (redirect_uri): inicia la sesión del usuario vinculado a esa cuenta. */
+    public function afiCallback(): void
+    {
+        $service = $this->app->afiLogin();
+        $afi = $service->client() ?? throw new HttpException(404);
+        try {
+            $user = $afi->callback($_GET);
+        } catch (\AfiLoginException $e) {
+            Log::warning($e->getMessage());
+            $this->afiError(match ($e->error) {
+                'access_denied' => 'afi.access_denied',
+                'state' => 'afi.state',
+                'unreachable' => 'afi.unreachable',
+                default => 'afi.failed',
+            });
+        }
+        if ($service->require2fa() && !in_array('otp', (array) ($user['claims']['amr'] ?? []), true)) {
+            Log::warning('AFI Login: {email} ha entrado sin verificación en dos pasos', ['email' => $user['username']]);
+            $this->afiError('afi.two_factor');
+        }
+        $row = $service->findUser($user);
+        if ($row === null) {
+            Log::warning('AFI Login: {email} no está vinculado a ningún usuario', ['email' => $user['username']]);
+            $this->afiError('afi.not_linked', ['email' => $user['username']]);
+        }
+        if (!(int) $row['active']) {
+            $this->afiError('login.inactive');
+        }
+        // La verificación en dos pasos de aquí no se pide: la hace (o la exige) AFI Login
+        $this->app->auth->completeLogin($row);
+        Session::set('auth_method', 'afi');
+        Session::set('afi_id_token', $user['id_token']);
+        Log::withContext(['user' => (int) $row['id']]);
+        Log::info('Login correcto con AFI Login: {username} ({email})', ['username' => $row['username'], 'email' => $user['username']]);
+        $this->app->rememberLocale(isset($row['locale']) ? (string) $row['locale'] : null);
+        Session::remove('intended');
+        $this->app->redirect($this->safeReturn((string) ($user['return'] ?? '')) ?? $this->app->url('home'));
+    }
+
+    /** Vuelve al login con el motivo (clave de idioma). */
+    private function afiError(string $key, array $params = []): never
+    {
+        Session::flash('error', $this->t($key, $params));
+        $this->app->redirect($this->app->url('login'));
+    }
+
+    /** Lo que necesita la plantilla del login: el botón y, después de salir, el enlace para salir también de AFI. */
+    private function afiView(): array
+    {
+        $logout = Session::get('afi_logout_url');
+        Session::remove('afi_logout_url');
+        return ['afi' => $this->app->afiLogin()->enabled(), 'afiLogout' => is_string($logout) ? $logout : null];
     }
 
     private function finishLogin(array $row): never
@@ -218,22 +292,9 @@ final class AuthController extends Controller
         $this->app->auth->completeLogin($row);
         Log::withContext(['user' => (int) $row['id']]);
         Log::info('Login correcto: {username}', ['username' => $row['username']]);
+        $this->app->rememberLocale(isset($row['locale']) ? (string) $row['locale'] : null);
         $intended = (string) Session::get('intended', '');
         Session::remove('intended');
-        $this->app->redirect($this->safeIntended($intended) ?? $this->app->url('home'));
-    }
-
-    /** Solo se permite volver a rutas internas de navegación. */
-    private function safeIntended(string $query): ?string
-    {
-        parse_str($query, $params);
-        if (!$params) {
-            return null;
-        }
-        $route = $params['r'] ?? 'home';
-        if (!is_string($route) || !in_array($route, ['home', 'list', 'edit', 'page', 'permissions', 'profile'], true)) {
-            return null;
-        }
-        return 'index.php?' . http_build_query($params);
+        $this->app->redirect($this->safeReturn($intended) ?? $this->app->url('home'));
     }
 }

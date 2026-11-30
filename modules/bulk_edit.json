@@ -1,0 +1,7 @@
+{
+  "type": "page",
+  "controller": "Quasar\\Pages\\BulkEditPage",
+  "adminOnly": true,
+  "feature": "ai",
+  "menu": { "group": "admin", "order": 965, "icon": "wand-sparkles" }
+}

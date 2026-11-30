@@ -350,13 +350,20 @@ final class View
         return $logo !== null ? $this->e($this->app->url('logo', ['v' => filemtime($logo)])) : null;
     }
 
-    /** Color principal del cliente (#rrggbb) o null. */
+    /** URL de la hoja de estilos del cliente (config branding.css) o null. */
+    public function brandCssUrl(): ?string
+    {
+        $css = $this->app->branding()['css'];
+        return $css !== null ? $this->e($this->app->url('brand-css', ['v' => filemtime($css)])) : null;
+    }
+
     /** Clase del logo: sin la placa blanca si branding.logo_plate es false */
     public function logoClass(string $base): string
     {
         return $this->app->branding()['logo_plate'] ? $base : $base . ' is-bare';
     }
 
+    /** Color principal del cliente (#rrggbb) o null. */
     public function brandColor(): ?string
     {
         return $this->app->branding()['color'];

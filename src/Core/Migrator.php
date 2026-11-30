@@ -27,6 +27,8 @@ final class Migrator
         $this->ensureColumn('users', 'two_factor', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER is_admin');
         $this->ensureColumn('users', 'groups', 'JSON NULL AFTER is_admin');
         $this->ensureColumn('users', 'notify_email', "VARCHAR(10) NOT NULL DEFAULT 'instant' AFTER two_factor");
+        $this->ensureColumn('users', 'afi_sub', 'VARCHAR(64) NULL AFTER two_factor');
+        $this->ensureIndex('users', 'uq_users_afi_sub', 'UNIQUE KEY uq_users_afi_sub (afi_sub)');
         $this->runSqlFile(QS_ROOT . '/database/schema.sql');
         $this->ensureColumn('reports', 'chart', 'TEXT NULL AFTER row_limit');
         $this->ensureColumn('reports', 'comment', 'TEXT NULL AFTER chart');
@@ -61,6 +63,23 @@ final class Migrator
         if (!$exists) {
             $this->db->pdo()->exec(sprintf('ALTER TABLE %s ADD COLUMN %s %s', Database::ident($table), Database::ident($column), $definition));
             $this->log[] = "columna $table.$column añadida";
+        }
+    }
+
+    /** Añade un índice si la tabla existe y el índice no. $definition: «UNIQUE KEY nombre (columnas)». */
+    private function ensureIndex(string $table, string $index, string $definition): void
+    {
+        $tableExists = (int) $this->db->fetchValue(
+            'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?',
+            [$this->schema, $table]
+        );
+        $exists = (int) $this->db->fetchValue(
+            'SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = ?',
+            [$this->schema, $table, $index]
+        );
+        if ($tableExists && !$exists) {
+            $this->db->pdo()->exec(sprintf('ALTER TABLE %s ADD %s', Database::ident($table), $definition));
+            $this->log[] = "índice $table.$index añadido";
         }
     }
 

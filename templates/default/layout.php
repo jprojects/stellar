@@ -25,6 +25,7 @@ $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $this->appName() : $this-
 <meta name="qs-i18n" content="<?= $this->json($this->dialogTexts()) ?>">
 <link rel="icon" href="<?= $this->logoUrl() ?? $this->asset('logo.svg') ?>">
 <?php if ($this->brandColor()): ?><style>:root { --primary: <?= $this->e($this->brandColor()) ?>; }</style><?php endif ?>
+<?php if ($this->brandCssUrl()): ?><link rel="stylesheet" href="<?= $this->brandCssUrl() ?>"><?php endif ?>
 <script src="<?= $this->asset('app.js') ?>" defer></script>
 </head>
 <body class="qs-app<?= $this->sidebarCollapsed() ? ' is-sidebar-collapsed' : '' ?>">
@@ -64,7 +65,7 @@ $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $this->appName() : $this-
     <button type="button" class="qs-icon-btn qs-sidebar-toggle" data-sidebar-toggle aria-controls="qs-sidebar"
             aria-expanded="<?= $this->sidebarCollapsed() ? 'false' : 'true' ?>"
             title="<?= $this->e($this->t('nav.toggle')) ?> (Ctrl+B)" aria-label="<?= $this->e($this->t('nav.toggle')) ?>">
-      <?= $this->icon('panel-left') ?>
+      <?= $this->icon('panel-left', 'qs-only-desktop') ?><?= $this->icon('menu', 'qs-only-mobile') ?>
     </button>
     <nav class="qs-breadcrumbs" aria-label="<?= $this->e($this->t('page.breadcrumbs')) ?>">
       <ol>
@@ -102,6 +103,22 @@ $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $this->appName() : $this-
           </div>
         </div>
       </div>
+      <?php if (count($this->locales()) > 1): ?>
+        <details class="qs-lang" data-lang-menu>
+          <summary class="qs-icon-btn qs-lang-btn" title="<?= $this->e($this->t('login.language')) ?>" aria-label="<?= $this->e($this->t('login.language')) ?>">
+            <?= $this->icon('languages') ?><span class="qs-lang-code"><?= $this->e(strtoupper($this->locale())) ?></span>
+          </summary>
+          <form class="qs-lang-panel" method="post" action="<?= $this->url('locale') ?>">
+            <?= $this->csrfField() ?>
+            <input type="hidden" name="return" value="<?= $this->e((string) ($_SERVER['QUERY_STRING'] ?? '')) ?>">
+            <?php foreach ($this->locales() as $code => $label): ?>
+              <button type="submit" name="lang" value="<?= $this->e($code) ?>" class="qs-lang-item"<?= $code === $this->locale() ? ' aria-current="true"' : '' ?>>
+                <span><?= $this->e($label) ?></span><?= $code === $this->locale() ? $this->icon('check') : '' ?>
+              </button>
+            <?php endforeach ?>
+          </form>
+        </details>
+      <?php endif ?>
       <div class="qs-user">
         <span class="qs-avatar" aria-hidden="true"><?= $this->e(mb_strtoupper(mb_substr($user->name(), 0, 1))) ?></span>
         <a class="qs-user-name" href="<?= $this->url('profile') ?>" title="<?= $this->e($this->t('profile.link')) ?>"><?= $this->e($user->name()) ?></a>

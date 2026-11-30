@@ -2,6 +2,52 @@
 
 Formato: una sección por versión, la más reciente arriba. Cada versión se etiqueta en git como `vX.Y.Z`.
 
+## 0.29.0 — 2026-11-30
+
+- **Entrar con AFI**: el login ofrece *Entra amb AFI* (el login único de AFI, AFI Login) además del usuario y la
+  contraseña, cuando `config.local.php` tiene `afi_login` (el fragmento que da Cosmo al activarlo en la instalación).
+  Solo entran los usuarios que ya existen: la primera vez se vinculan por el email y se guarda la cuenta en
+  `users.afi_sub` (columna e índice nuevos, los añade la migración; campo *Compte d'AFI Login* en la ficha). Al salir,
+  enlace para salir también de AFI Login. Rutas `afi` y `afi-callback`; `src/Lib/` en `core.json`.
+
+## 0.28.0 — 2026-11-17
+
+- **Tema del cliente** (`branding.css`): una hoja de estilos propia que se carga después de `style.css` en todas las
+  pantallas, también en el login (nueva ruta pública `r=brand-css`, como el logo). Lo normal es que solo redefina las
+  variables del tema, en claro y en oscuro; un `--primary` del tema manda sobre `color` en pantalla y `color` sigue
+  siendo el de los PDF.
+
+## 0.27.0 — 2026-11-12
+
+- **Edición en bloque con lenguaje natural** (*Administración → Edición en bloque*, solo administradores, con la IA):
+  se elige cualquier tabla de la BD y se describe el cambio («desactiva los clientes sin actividad desde 2024 que no
+  sean VIP»). La IA propone la condición y los valores nuevos (validados con `SqlGuard` y calculados con una `SELECT` de
+  solo lectura), se revisa la vista previa fila a fila con el valor actual y el nuevo, y al confirmar se actualizan
+  solo esas filas por su clave primaria, si no han cambiado mientras tanto. Historial con **deshacer**.
+- Nueva tabla `bulk_edits`; configuración en `bulk_edit` (`tables`, `exclude`, `max_rows`, `model`…).
+  Nuevos `Quasar\BulkEdit\BulkEditor`, `BulkEditAi` y `Quasar\Pages\BulkEditPage`.
+
+## 0.26.0 — 2026-11-12
+
+- **Selector de idioma en la cabecera** (con más de un idioma en `locales`): cambia el idioma al momento, lo guarda en
+  el perfil del usuario y vuelve a la misma página (nueva ruta `r=locale`, POST).
+- **El login recuerda el idioma** con una cookie (`qs_locale`, un año): la guardan el selector del login, el login (el
+  idioma del perfil), el selector de la cabecera y el perfil; el login sale en ese idioma también después de salir.
+- `App::isLocale()`, `App::rememberLocale()` y `App::rememberedLocale()`; `Controller::safeReturn()` (antes privado en
+  `AuthController`) para volver solo a rutas internas.
+
+## 0.25.0 — 2026-11-11
+
+- **Interruptores sí/no en las tablas**: una columna de un campo `checkbox` con `"toggle": true` se cambia desde la
+  tabla con un interruptor (nueva ruta `r=toggle`), solo para quien puede editar el módulo y el campo; guarda por el
+  mismo camino que la ficha (permisos, `scope`, validación, hooks) y, si falla, vuelve atrás y muestra el error.
+
+## 0.24.2 — 2026-11-10
+
+- **Menú en el móvil**: en pantallas de 760 px o menos el menú lateral ya no se pinta como un bloque de módulos encima
+  del contenido; el botón de la barra superior lo abre como un panel lateral (se cierra al elegir una sección, al
+  pulsar fuera o con Esc). El menú reducido a iconos queda solo para escritorio.
+
 ## 0.24.1 — 2026-11-09
 
 - `google.calendar` también admite una lista de grupos (`['equip']`): solo esos usuarios (y los administradores) ven en

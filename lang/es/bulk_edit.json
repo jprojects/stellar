@@ -1,0 +1,52 @@
+{
+  "title": "Edición en bloque",
+  "description": "Cambia muchas filas de una tabla a la vez describiendo el cambio, con vista previa antes de guardar",
+  "intro": "Elige la tabla y describe el cambio. La IA propone qué filas cambian y cómo; ves cada fila con su valor actual y el nuevo, y solo al confirmar se guarda. Cada edición queda en el historial y se puede deshacer.",
+  "ask": {
+    "table": "Tabla",
+    "choose": "Elige una tabla…",
+    "label": "¿Qué quieres cambiar?",
+    "placeholder": "P. ej. «desactiva todos los clientes sin actividad desde 2024 que no sean VIP»",
+    "submit": "Ver la vista previa",
+    "working": "La IA está preparando la vista previa…",
+    "empty": "Escribe qué quieres cambiar."
+  },
+  "no_table": "Elige una tabla que se pueda editar.",
+  "not_understood": "La IA no ha entendido el cambio para esta tabla. Prueba a describirlo de otra forma.",
+  "failed": "La IA no ha propuesto un cambio que se pueda comprobar. Prueba a describirlo de otra forma.",
+  "too_many": "El cambio afecta a más de {max} filas. Acótalo más o sube el máximo (bulk_edit.max_rows).",
+  "no_draft": "No hay ninguna edición en curso.",
+  "preview": {
+    "count": "Cambiarán {n} filas",
+    "unchanged": "({n} más cumplen la condición pero ya tienen ese valor)",
+    "none": "Ninguna fila cambia: {matched} cumplen la condición y ya tienen esos valores.",
+    "same": "sin cambios",
+    "more": "Se muestran las primeras {shown} de {n} filas."
+  },
+  "sql": "Qué se ha entendido (SQL)",
+  "sql_help": "Es la sentencia equivalente, para revisarla: no se ejecuta así. Al confirmar se guardan, fila a fila, los valores de la vista previa, y solo en las filas que no hayan cambiado mientras tanto.",
+  "discard": "Descartar",
+  "apply": "Aplicar a {n} filas",
+  "apply_working": "Guardando los cambios…",
+  "confirm_apply": "Se modificarán {n} filas de la tabla «{table}». Podrás deshacerlo desde el historial. ¿Continuar?",
+  "confirm_undo": "Se volverán a poner los valores anteriores en las {n} filas de «{table}» (las que no se hayan vuelto a cambiar). ¿Continuar?",
+  "history": {
+    "title": "Historial",
+    "date": "Fecha",
+    "user": "Usuario",
+    "table": "Tabla",
+    "prompt": "Petición",
+    "rows": "Filas",
+    "undo": "Deshacer",
+    "undone": "Deshecha el {date} ({user})"
+  },
+  "flash": {
+    "applied": "{n} filas modificadas en «{table}».",
+    "skipped": "{n} filas no se han tocado porque habían cambiado desde la vista previa.",
+    "discarded": "Edición descartada.",
+    "undone": "Edición deshecha: {n} filas restauradas.",
+    "undo_skipped": "{n} filas no se han restaurado porque se han vuelto a cambiar después.",
+    "not_undoable": "Esta edición no se puede deshacer.",
+    "error": "No se han podido guardar los cambios: {error}"
+  }
+}

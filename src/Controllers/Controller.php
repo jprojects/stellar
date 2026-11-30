@@ -26,6 +26,20 @@ abstract class Controller
         return $this->app->lang->get($key, $vars);
     }
 
+    /** URL a la que volver (query string, p. ej. "r=edit&m=x&id=3"): solo rutas internas de navegación; si no, null. */
+    protected function safeReturn(string $query): ?string
+    {
+        parse_str($query, $params);
+        if (!$params) {
+            return null;
+        }
+        $route = $params['r'] ?? 'home';
+        if (!is_string($route) || !in_array($route, ['home', 'list', 'edit', 'page', 'permissions', 'profile'], true)) {
+            return null;
+        }
+        return 'index.php?' . http_build_query($params);
+    }
+
     /**
      * Módulo indicado en ?m= tras comprobar el permiso para la acción.
      * Las rutas de tabla (listado, ficha, datos…) no admiten páginas personalizadas y viceversa.

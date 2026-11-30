@@ -4,7 +4,7 @@ Analizador de seguridad interno: encuentra vulnerabilidades en **webs en producc
 aplicaciones** (carpeta del servidor, `.zip` o **repositorio git** público o privado) y prepara un informe en Markdown
 para que **Claude** (claude.ai o Claude Code) las resuelva.
 
-Es una **instalación de Quasar** (`~/Projects/quasar`, núcleo v0.24.1): el núcleo viene de una versión publicada y
+Es una **instalación de Quasar** (`~/Projects/quasar`, núcleo v0.29.0): el núcleo viene de una versión publicada y
 todo lo de Stellar va aparte. `README.md` es la referencia del núcleo (Quasar); este fichero, la de Stellar.
 
 > Solo se analizan webs y código **propios o con permiso por escrito**. Cada objetivo tiene la casilla
@@ -242,6 +242,23 @@ return [
 - **`allow_private`** permite analizar IP internas: déjalo en `false` salvo que se quiera analizar la intranet a
   propósito.
 - **OSV.dev** recibe solo `ecosistema + paquete + versión` (p. ej. `npm jquery 1.12.4`), nunca código ni URL.
+
+### Entrar con AFI
+
+Desde el núcleo 0.29.0 el login ofrece *Entra amb AFI* (el login único de AFI, ver «Entrar con AFI» en `README.md`). Se da
+de alta Stellar como aplicación en Cosmo (AFI Login → Aplicaciones, aplicación `stellar`, URL de vuelta
+`https://<stellar>/index.php?r=afi-callback`) y el fragmento que da Cosmo va en `config/config.local.php`. Como Stellar
+guarda hallazgos de seguridad de las webs de los clientes, conviene exigir la verificación en dos pasos de AFI:
+
+```php
+'afi_login' => [
+    'issuer' => 'https://login.aficat.com', 'client_id' => 'stellar', 'client_secret' => '…',
+    'redirect_uri' => 'https://stellar.…/index.php?r=afi-callback',
+    'require_2fa' => true,
+],
+```
+
+Solo entran los usuarios que ya existen (se vinculan la primera vez por el email).
 
 ## Terminal y cron
 

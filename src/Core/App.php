@@ -24,6 +24,8 @@ use Quasar\Remote\State;
 
 final class App
 {
+    public const LOCALE_COOKIE = 'qs_locale';
+
     /** ruta => [controlador, método, requiere login] */
     private const ROUTES = [
         'login' => [AuthController::class, 'login', false],
@@ -31,13 +33,17 @@ final class App
         'verify' => [AuthController::class, 'verify', false],
         'forgot' => [AuthController::class, 'forgot', false],
         'reset' => [AuthController::class, 'reset', false],
+        'afi' => [AuthController::class, 'afiStart', false],
+        'afi-callback' => [AuthController::class, 'afiCallback', false],
         'profile' => [ProfileController::class, 'index', true],
+        'locale' => [ProfileController::class, 'locale', true],
         'home' => [HomeController::class, 'index', true],
         'list' => [ModuleController::class, 'list', true],
         'data' => [ModuleController::class, 'data', true],
         'edit' => [ModuleController::class, 'edit', true],
         'save' => [ModuleController::class, 'save', true],
         'delete' => [ModuleController::class, 'delete', true],
+        'toggle' => [ModuleController::class, 'toggle', true],
         'action' => [ActionController::class, 'run', true],
         'ask' => [AiController::class, 'ask', true],
         'write' => [AiController::class, 'write', true],
@@ -119,6 +125,12 @@ final class App
             $logo !== null ? $this->sendStatic($logo) : http_response_code(404);
             return;
         }
+        if ($route === 'brand-css') {
+            // Público, como el logo: la hoja de estilos del cliente también viste el login
+            $css = $this->branding()['css'];
+            $css !== null ? $this->sendStatic($css) : http_response_code(404);
+            return;
+        }
 
         if ($route === 'status' || $route === 'remote') {
             // Panel central (Cosmo): sin sesión ni cookies; autenticado con el token de config 'remote'
@@ -152,7 +164,8 @@ final class App
 
             $user = $this->auth->user();
             Log::withContext(['user' => $user?->id(), 'r' => $route]);
-            $this->lang->setLocale($user?->locale() ?? (string) Session::get('locale', $this->config['locale'] ?? 'es'));
+            // El del usuario; sin sesión, el elegido en el login (sesión) o el último de este navegador (cookie)
+            $this->lang->setLocale($user?->locale() ?? (string) (Session::get('locale') ?? $this->rememberedLocale() ?? $this->config['locale'] ?? 'es'));
 
             if ($needsAuth && $user === null) {
                 if ($this->wantsJson()) {
@@ -227,6 +240,12 @@ final class App
             (array) ($this->config['two_factor'] ?? []),
             (string) ($this->config['app_name'] ?? 'Quasar'),
         );
+    }
+
+    /** «Entrar con AFI» (AFI Login): config 'afi_login' */
+    public function afiLogin(): AfiLogin
+    {
+        return new AfiLogin($this->db, (array) ($this->config['afi_login'] ?? []));
     }
 
     public function passwordReset(): PasswordReset
@@ -324,6 +343,32 @@ final class App
             : null;
     }
 
+    /** ¿Es uno de los idiomas de `locales`? */
+    public function isLocale(mixed $locale): bool
+    {
+        return is_string($locale) && isset(((array) ($this->config['locales'] ?? []))[$locale]);
+    }
+
+    /** Recuerda el idioma en este navegador (cookie qs_locale, un año): el login sale en ese idioma, también al salir. */
+    public function rememberLocale(?string $locale): void
+    {
+        if (!$this->isLocale($locale) || headers_sent()) {
+            return;
+        }
+        $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        setcookie(self::LOCALE_COOKIE, $locale, [
+            'expires' => time() + 365 * 86400, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax',
+        ]);
+        $_COOKIE[self::LOCALE_COOKIE] = $locale;
+    }
+
+    /** El idioma recordado en este navegador, si todavía es uno de `locales`. */
+    public function rememberedLocale(): ?string
+    {
+        $locale = $_COOKIE[self::LOCALE_COOKIE] ?? null;
+        return $this->isLocale($locale) ? $locale : null;
+    }
+
     public function redirect(string $url): never
     {
         header('Location: ' . $url, true, 303);
@@ -379,7 +424,7 @@ final class App
 
     /**
      * Imagen corporativa ya validada.
-     * @return array{logo:?string,logo_pdf:?string,color:?string,company:string}
+     * @return array{logo:?string,logo_pdf:?string,color:?string,company:string,logo_plate:bool,css:?string}
      */
     public function branding(): array
     {
@@ -391,7 +436,9 @@ final class App
         $company = is_string($b['company'] ?? null) && trim($b['company']) !== '' ? trim($b['company']) : (string) ($this->config['app_name'] ?? 'Quasar');
         // logo_plate = false: el logo va sin la placa blanca (logos transparentes pensados para fondo claro y oscuro)
         $plate = !array_key_exists('logo_plate', $b) || $b['logo_plate'] !== false;
-        return ['logo' => $logo, 'logo_pdf' => $pdfLogo, 'color' => $color, 'company' => $company, 'logo_plate' => $plate];
+        // css: hoja de estilos propia que se carga después de la de la plantilla (tema del cliente)
+        $css = $this->brandFile($b['css'] ?? null, ['css']);
+        return ['logo' => $logo, 'logo_pdf' => $pdfLogo, 'color' => $color, 'company' => $company, 'logo_plate' => $plate, 'css' => $css];
     }
 
     private function brandFile(mixed $path, array $extensions): ?string

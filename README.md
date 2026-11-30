@@ -327,6 +327,21 @@ pasar el ratón). Por columna:
 - `minWidth` / `maxWidth` / `width` admiten cualquier medida CSS (`"200px"`, `"20em"`).
 - Las exportaciones a Excel incluyen siempre el texto entero; en PDF va en una línea.
 
+### Interruptores sí/no en la tabla
+
+Una columna de un campo `checkbox` con `"toggle": true` se muestra como un interruptor que guarda el valor al momento,
+sin abrir la ficha:
+
+```jsonc
+{ "field": "client_visible", "toggle": true }
+```
+
+- Solo es interruptor para quien puede **editar** el módulo y el campo (`editAccess`, no `readonly`); los demás ven el
+  texto de siempre (Sí / No).
+- Se guarda por `r=toggle` (POST `field`, `value`) por el mismo camino que la ficha: permisos, `scope`, validación y
+  hooks (`beforeSave` / `afterSave`). Si falla, el interruptor vuelve atrás y sale el error.
+- En un campo que no es `checkbox`, el módulo falla al cargar.
+
 ### Filas desplegables
 
 Una flecha al principio de la fila despliega debajo los campos indicados, con su etiqueta y el texto entero
@@ -993,6 +1008,54 @@ títulos, como los de las exportaciones de Quasar). CSV con `;`, `,`, tabulador 
 - No crea campos `media`, `repeater`, `hooks` ni acciones propias: eso se añade después a mano.
 - Configuración en `builder` (modelo, `max_tokens`, `timeout`). Cada propuesta y cada cambio cuentan para el límite de la IA.
 
+## Edición en bloque (IA)
+
+*Administración → Edición en bloque*, **solo para administradores** (y con la IA activada). Se elige una tabla
+cualquiera de la base de datos y se describe el cambio: «desactiva todos los clientes sin actividad desde 2024 que no
+sean VIP», «sube un 10 % el límite de crédito de los clientes de Portugal», «pon la nota “Revisar contrato” a los que
+no tienen notas». La IA propone qué filas cambian y cómo, y **nada se guarda sin confirmar**:
+
+1. **Vista previa** fila a fila: clave, una columna para reconocer la fila (`name`, `title`…) y, en cada columna que
+   cambia, el valor actual tachado y el nuevo. Encima, lo que ha entendido la IA (y, si ha tenido que suponer algo, un
+   aviso) y la sentencia `UPDATE` equivalente para revisarla. Si la frase es otra, se cambia y se vuelve a pedir.
+2. **Aplicar a N filas** (con confirmación): Quasar actualiza, por su clave primaria, solo las filas de la vista previa
+   y con los valores ya calculados, en una transacción. Las filas que han cambiado mientras tanto no se tocan (se
+   avisa de cuántas).
+3. **Historial con deshacer**: las últimas 20 ediciones (fecha, quién, tabla, petición, filas). *Deshacer* vuelve a
+   poner los valores anteriores en las filas que siguen con el valor que dejó la edición; las que se han vuelto a
+   cambiar después se dejan como están.
+
+```php
+// config.local.php (además de 'ai' con la clave); todo opcional
+'bulk_edit' => [
+    'model' => 'claude-sonnet-5-5',     // por defecto
+    'tables' => [],                      // solo estas tablas se pueden editar y leer (por defecto, todas)
+    'exclude' => ['facturas'],           // tablas que no se pueden editar ni leer
+    'max_rows' => 1000,                  // filas máximas de una edición
+    'timeout' => 15,                     // segundos de la consulta de la vista previa
+],
+```
+
+**Funciona en cualquier instalación** sin configurar nada: el esquema se lee de la BD (columnas, tipos, comentarios,
+claves foráneas) y se completa con los módulos (etiquetas, opciones de los select, sí/no), como en *Informes*. La
+condición puede usar subconsultas sobre otras tablas («sin actividad desde 2024» → `NOT EXISTS` sobre `activities`).
+Se pueden editar las tablas (no las vistas) con clave primaria de una sola columna; no se cambian la clave, las columnas
+autoincrementales, generadas ni binarias. Nunca se editan ni se leen `users`, `user_trusted_devices`, `ai_cache`,
+`password_resets`, `api_tokens`, `settings`, `bulk_edits`, `ai_usage`, `user_permissions` ni `group_permissions`.
+
+**Seguridad.** La IA **nunca escribe un `UPDATE`**: devuelve una condición y una expresión por columna, que pasan por
+`SqlGuard` (solo lectura, sin otras BD ni tablas excluidas, sin comentarios ni variables) y se ejecutan en una `SELECT`
+de solo lectura con tiempo máximo para calcular la vista previa. Lo que se escribe son esos valores, como parámetros,
+desde la sesión: el navegador no envía SQL ni valores. No se borran ni se añaden filas. Si la propuesta no pasa la
+validación o da error, se le devuelve a la IA para que la corrija (una vez).
+
+- Los cambios van **directos a la BD**: no pasan por la validación, los hooks ni las reglas `access` de los módulos
+  (por eso es solo para administradores). Los disparadores (`TRIGGER`) de MySQL sí se ejecutan.
+- Cada edición queda en el log (`Edición en bloque {id}: N filas de {tabla}`), en *Consumo de IA* y en `bulk_edits`
+  (valores anteriores y nuevos de cada fila).
+- Como en los informes, `SqlGuard` rechaza por precaución palabras como `set`, `start`, `user` o `index` aunque sean
+  nombres de columna: esas columnas no se pueden usar en la condición ni en las expresiones.
+
 ## Conversación en la ficha (chat)
 
 ```jsonc
@@ -1149,12 +1212,19 @@ En `config.php` (o mejor en `config.local.php` de cada instalación):
     'color' => '#c8102e',                   // color principal: botones, enlaces, menú activo y cabeceras de PDF
     'company' => 'ACME Corp, S.L.',         // nombre en exportaciones (por defecto app_name)
     'logo_plate' => true,                   // false: sin la placa blanca detrás del logo (logos transparentes)
+    'css' => 'storage/branding/tema.css',   // hoja de estilos propia (tema), después de la de la plantilla
 ],
 ```
 
 El logo aparece en la barra lateral, en el login, como favicon y en la cabecera de los PDF (y el nombre de la
 empresa en el Excel). En la barra lateral (y en el login en modo oscuro) va sobre una placa blanca, porque la mayoría de
 logos están pensados para fondo blanco; con `'logo_plate' => false` va sin ella. Se sirve por `index.php?r=logo`, sin necesidad de sesión.
+
+**Tema del cliente** (`css`): una hoja de estilos que se carga después de `style.css` en todas las pantallas, también
+en el login. Lo normal es que solo redefina las variables del tema (`--primary`, `--bg`, `--surface`, `--sidebar-bg`…,
+con su versión en `@media (prefers-color-scheme: dark)`) y retoque algún componente; así la plantilla sigue recibiendo
+las mejoras del núcleo. Se sirve por `index.php?r=brand-css`, sin sesión. Un `--primary` del tema manda sobre `color`
+en pantalla; `color` sigue siendo el de los PDF.
 
 ## Log
 
@@ -1250,6 +1320,38 @@ if (!Mail::trySend($msg)) { /* el error ya está en storage/logs/mail-… */ }
   (y el administrador: `php bin/install.php --email=…`) tienen email.
 - Si alguien pierde el acceso a su email, un administrador puede desactivarle la verificación (en modo
   `optional`) o cambiarle el email desde *Usuarios*.
+
+## Entrar con AFI (AFI Login)
+
+El login puede ofrecer **Entra amb AFI**, el login único de AFI (`login.aficat.com`, OpenID Connect), además del usuario
+y la contraseña, que quedan de respaldo. Se activa desde Cosmo (ficha de la instalación → *AFI Login* → *Activar*), que
+registra la aplicación con la URL de vuelta `<URL>/index.php?r=afi-callback` y da el fragmento para `config.local.php`:
+
+```php
+'afi_login' => [
+    'issuer' => 'https://login.aficat.com',
+    'client_id' => 'quasar-…',
+    'client_secret' => '…',
+    'redirect_uri' => 'https://app.exemple.cat/index.php?r=afi-callback',
+    // opcionales:
+    'post_logout_uri' => 'https://app.exemple.cat/index.php?r=login',   // registrada en AFI Login
+    'require_2fa' => false,       // solo si se ha entrado en AFI con la verificación en dos pasos
+    'link_by_email' => true,      // false: solo usuarios ya vinculados
+],
+```
+
+- **Solo entra quien ya tiene usuario aquí** (y con acceso a esta instalación en AFI Login, que se da en Cosmo). La
+  primera vez se vincula por el email: el de entrada en AFI (`nom@clients.afi.cat`, `kim@aficat.com`) y, si no, el de
+  contacto; tiene que ser de un solo usuario y sin otra cuenta vinculada. Se guarda el identificador de la cuenta en
+  `users.afi_sub` (campo *Compte d'AFI Login* de la ficha del usuario: vaciarlo lo desvincula) y después se entra por él
+  aunque cambie el email.
+- No se crean usuarios ni se tocan sus permisos: el rol de AFI Login (`afi_role`) no se usa. Un usuario desactivado no
+  entra.
+- La verificación en dos pasos de aquí no se pide al entrar con AFI (la de AFI Login es la que vale; `require_2fa` la
+  exige).
+- Al salir, el login ofrece *Surt també d'AFI Login* (si no, en ese navegador se vuelve a entrar sin contraseña mientras
+  dure la sesión de AFI, 12 h como mucho).
+- `src/Lib/AfiLoginClient.php` es una copia de `afi-login/client/AfiLoginClient.php`: no se edita aquí.
 
 ## Recuperar la contraseña
 
@@ -1414,6 +1516,14 @@ se busca primero en el dominio del módulo y luego en `common`. Entre los dos se
 compartidos propios, como los nombres de grupos del menú nuevos (`"menu": { "clientes": "Clientes" }`). El idioma sale del perfil del usuario
 (o del selector del login) y lo que falte se toma de `fallback_locale`.
 
+Con más de un idioma en `locales`:
+
+- **Selector en la cabecera** (icono y código, p. ej. `CA`): cambia el idioma al momento, lo guarda en el perfil y
+  vuelve a la misma página (ruta `r=locale`, POST `lang` y `return`).
+- **El navegador lo recuerda** (cookie `qs_locale`, un año, `HttpOnly`): al elegirlo en el login, al entrar (el del
+  perfil), con el selector o desde el perfil. Así el login sale en ese idioma, también después de cerrar la sesión. Sin
+  usuario, el orden es: el elegido en el login de esta sesión, la cookie y `locale`.
+
 ## Plantillas
 
 Todo el HTML está en `templates/{nombre}/`: `layout.php`, `blank.php`, `login.php`, `home.php`,
@@ -1494,6 +1604,9 @@ que no existe se ignora y queda en el log.
 
 - El botón de menú de la barra superior (o **Ctrl+B**) reduce el menú lateral a una franja de iconos; se recuerda
   en una cookie (`qs_sidebar`), así que la página ya se pinta plegada.
+- **En el móvil** (760 px o menos) el menú no ocupa sitio: el mismo botón (con el icono de menú) lo abre como un panel
+  que entra por la izquierda, por encima del contenido, con sus grupos y nombres completos. Se cierra al elegir una
+  sección, al pulsar fuera o con Esc, y no se recuerda.
 - Los **títulos de los grupos** del menú pliegan y despliegan sus módulos. Los plegados se recuerdan en una cookie
   (`qs_nav`); el grupo del módulo abierto se muestra siempre desplegado. En la franja de iconos y en el móvil se ven
   todos los módulos.
@@ -1655,7 +1768,7 @@ En Apache, `public/.htaccess` ya reescribe `/api/` y pasa la cabecera `Authoriza
 ## Rutas
 
 `index.php?r=` `login` · `logout` · `forgot` · `reset` · `home` · `list&m=` · `data&m=` (JSON) · `edit&m=&id=` · `save&m=` ·
-`delete&m=` · `action&m=&a=` (POST) · `ask&m=` (POST, IA) · `page&m=[&a=]` · `public&m=[&a=]` (páginas públicas) · `verify` · `profile` · `notifications&a=` (poll · read · open) · `chat&a=&m=&id=` (poll · post · upload · delete · mute · people · meet) · `permissions&id=` (usuario) · `permissions&group=` · `upload&m=&field=` · `media&id=` · `export&m=&format=` · `api&p=v1/…` (= `/api/v1/…`, JSON, con token) · `status` y `remote&a=` (JSON, con token) · `logo` · `asset&f=`
+`delete&m=` · `action&m=&a=` (POST) · `ask&m=` (POST, IA) · `page&m=[&a=]` · `public&m=[&a=]` (páginas públicas) · `verify` · `profile` · `locale` (POST, idioma) · `notifications&a=` (poll · read · open) · `chat&a=&m=&id=` (poll · post · upload · delete · mute · people · meet) · `permissions&id=` (usuario) · `permissions&group=` · `upload&m=&field=` · `media&id=` · `export&m=&format=` · `api&p=v1/…` (= `/api/v1/…`, JSON, con token) · `status` y `remote&a=` (JSON, con token) · `logo` · `asset&f=`
 
 ## Versiones
 

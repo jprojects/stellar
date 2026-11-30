@@ -1,0 +1,52 @@
+{
+  "title": "Bulk edit",
+  "description": "Change many rows of a table at once by describing the change, with a preview before saving",
+  "intro": "Choose the table and describe the change. The AI proposes which rows change and how; you see each row with its current and new value, and nothing is saved until you confirm. Every edit is kept in the history and can be undone.",
+  "ask": {
+    "table": "Table",
+    "choose": "Choose a table…",
+    "label": "What do you want to change?",
+    "placeholder": "E.g. “deactivate all clients with no activity since 2024 that are not VIP”",
+    "submit": "Preview",
+    "working": "The AI is preparing the preview…",
+    "empty": "Describe what you want to change."
+  },
+  "no_table": "Choose a table that can be edited.",
+  "not_understood": "The AI did not understand the change for this table. Try describing it another way.",
+  "failed": "The AI did not propose a change that could be checked. Try describing it another way.",
+  "too_many": "The change affects more than {max} rows. Narrow it down or raise the maximum (bulk_edit.max_rows).",
+  "no_draft": "There is no edit in progress.",
+  "preview": {
+    "count": "{n} rows will change",
+    "unchanged": "({n} more match the condition but already have that value)",
+    "none": "No row changes: {matched} match the condition and already have those values.",
+    "same": "unchanged",
+    "more": "Showing the first {shown} of {n} rows."
+  },
+  "sql": "What was understood (SQL)",
+  "sql_help": "This is the equivalent statement, for review: it is not run like this. On confirming, the preview values are saved row by row, and only in the rows that have not changed in the meantime.",
+  "discard": "Discard",
+  "apply": "Apply to {n} rows",
+  "apply_working": "Saving the changes…",
+  "confirm_apply": "{n} rows of the table “{table}” will be modified. You can undo it from the history. Continue?",
+  "confirm_undo": "The previous values will be restored in the {n} rows of “{table}” (those that have not been changed again). Continue?",
+  "history": {
+    "title": "History",
+    "date": "Date",
+    "user": "User",
+    "table": "Table",
+    "prompt": "Request",
+    "rows": "Rows",
+    "undo": "Undo",
+    "undone": "Undone on {date} ({user})"
+  },
+  "flash": {
+    "applied": "{n} rows modified in “{table}”.",
+    "skipped": "{n} rows were not touched because they had changed since the preview.",
+    "discarded": "Edit discarded.",
+    "undone": "Edit undone: {n} rows restored.",
+    "undo_skipped": "{n} rows were not restored because they were changed again afterwards.",
+    "not_undoable": "This edit cannot be undone.",
+    "error": "The changes could not be saved: {error}"
+  }
+}

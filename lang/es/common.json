@@ -63,7 +63,8 @@
     "collapse": "Plegar",
     "expand_all": "Desplegar todo",
     "collapse_all": "Plegar todo",
-    "total": "Total"
+    "total": "Total",
+    "toggle_error": "No se ha podido guardar el cambio"
   },
   "filter": {
     "all": "— Todos —",
@@ -465,5 +466,17 @@
       "Sábado",
       "Domingo"
     ]
+  },
+  "afi": {
+    "login": "Entrar con AFI",
+    "or": "o con tu usuario",
+    "still_in": "Sigues con la sesión de AFI Login abierta en este navegador.",
+    "logout": "Salir también de AFI Login",
+    "access_denied": "Tu cuenta de AFI no tiene acceso a esta aplicación.",
+    "state": "El acceso ha caducado o viene de otra pestaña. Vuelve a probar.",
+    "unreachable": "AFI Login no responde. Entra con tu usuario.",
+    "failed": "No se ha podido entrar con AFI. Vuelve a probar o entra con tu usuario.",
+    "two_factor": "Para entrar con AFI hace falta la verificación en dos pasos: actívala en tu cuenta de AFI Login.",
+    "not_linked": "Tu cuenta de AFI ({email}) no está vinculada a ningún usuario de aquí. Pide a un administrador que ponga ese correo en tu usuario."
   }
 }

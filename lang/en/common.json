@@ -63,7 +63,8 @@
     "collapse": "Collapse",
     "expand_all": "Expand all",
     "collapse_all": "Collapse all",
-    "total": "Total"
+    "total": "Total",
+    "toggle_error": "The change could not be saved"
   },
   "filter": {
     "all": "— All —",
@@ -465,5 +466,17 @@
       "Saturday",
       "Sunday"
     ]
+  },
+  "afi": {
+    "login": "Sign in with AFI",
+    "or": "or with your username",
+    "still_in": "You are still signed in to AFI Login in this browser.",
+    "logout": "Sign out of AFI Login too",
+    "access_denied": "Your AFI account has no access to this application.",
+    "state": "The sign-in expired or came from another tab. Please try again.",
+    "unreachable": "AFI Login is not responding. Sign in with your username.",
+    "failed": "Could not sign in with AFI. Try again or sign in with your username.",
+    "two_factor": "Signing in with AFI requires two-step verification: turn it on in your AFI Login account.",
+    "not_linked": "Your AFI account ({email}) is not linked to any user here. Ask an administrator to set that email on your user."
   }
 }

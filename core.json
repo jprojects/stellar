@@ -13,6 +13,7 @@
         "database/demo.sql",
         "src/bootstrap.php",
         "src/Core/**",
+        "src/Lib/**",
         "src/Controllers/**",
         "src/Fields/**",
         "src/Export/**",
@@ -21,11 +22,13 @@
         "src/Ai/**",
         "src/Reports/**",
         "src/Builder/**",
+        "src/BulkEdit/**",
         "src/Google/**",
         "src/Pages/CalendarPage.php",
         "src/Pages/ReportsPage.php",
         "src/Pages/IntegrationsPage.php",
         "src/Pages/BuilderPage.php",
+        "src/Pages/BulkEditPage.php",
         "src/Pages/PdfReportPage.php",
         "src/Hooks/UsersHooks.php",
         "src/Hooks/GroupsHooks.php",
@@ -39,6 +42,7 @@
         "modules/calendar.json",
         "modules/integrations.json",
         "modules/builder.json",
+        "modules/bulk_edit.json",
         "lang/*/common.json",
         "lang/*/admin.json",
         "lang/*/profile.json",
@@ -49,6 +53,7 @@
         "lang/*/calendar.json",
         "lang/*/integrations.json",
         "lang/*/builder.json",
+        "lang/*/bulk_edit.json",
         "storage/.htaccess"
     ]
 }
